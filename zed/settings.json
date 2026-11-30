@@ -28,8 +28,8 @@
 
   "theme": {
     "mode": "system",
-    "dark": "One Dark",
-    "light": "One Light",
+    "dark": "0x96f Theme Darker",
+    "light": "JetBrains Islands Light",
   },
   "experimental.theme_overrides": {
     "syntax": {
@@ -43,7 +43,7 @@
   },
   "icon_theme": {
     "mode": "system",
-    "dark": "Zed (Default)",
+    "dark": "Ton Dark Theme",
     "light": "Zed (Default)",
   },
   "selection_highlight": false,
@@ -87,7 +87,7 @@
     },
     "antigravity-acp": {
       "default_config_options": {
-        "thinking_level": "medium",
+        "thinking_level": "high",
         "mode": "yolo",
         "model": "gemini-4-hydrogen",
       },
@@ -119,7 +119,7 @@
       "provider": "openrouter",
       "model": "z-ai/glm-5.3-flash",
     },
-    "default_profile": "minimal",
+    "default_profile": "write",
 
     "expand_terminal_card": false,
     "thinking_display": "always_collapsed",
@@ -275,7 +275,8 @@
     // Productivity
     "emmet": true,
     // themes
-    "catpuccin": true,
+    "0x96f": true,
+    "jetbrains-themes": true,
   },
 
   // LSP and Language Server ===================================
