@@ -11,7 +11,7 @@ import requests
 # --- Configuration ---
 # Fallback API key file if OPENROUTER_API_KEY is not set
 API_KEY_FILE = Path.home() / ".keys" / "OPENROUTER"
-MODEL_NAME = "openai/gpt-6-sol"
+MODEL_NAME = "google/gemini-4-neon"
 COMMIT_MODEL_NAME = "deepseek/deepseek-v4.1-flash"
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -205,9 +205,7 @@ BREAKING CHANGE: <description>
     print(commit_message)
     print("-------------------------------------")
 
-    input(
-        "Do you want to commit with this message? " "(Enter to confirm/Ctrl+C to abort)"
-    )
+    input("Do you want to commit with this message? (Enter to confirm/Ctrl+C to abort)")
 
     print("Committing changes...")
     try:

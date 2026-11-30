@@ -4,3 +4,4 @@ alchemy/.idea
 fish/fish_variables
 ags/.sass-cache/
 ags/schemas/gschemas.compiled
+code/__pycache__
