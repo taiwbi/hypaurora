@@ -44,7 +44,7 @@
   "icon_theme": {
     "mode": "system",
     "dark": "Ton Dark Theme",
-    "light": "Zed (Default)",
+    "light": "Ton Light Theme",
   },
   "selection_highlight": false,
   "cursor_blink": true,
@@ -275,6 +275,7 @@
     // Productivity
     "emmet": true,
     // themes
+    "ton": true,
     "0x96f": true,
     "jetbrains-themes": true,
   },
