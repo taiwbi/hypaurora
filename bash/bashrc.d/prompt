@@ -7,12 +7,13 @@
 # ---- helpers --------------------------------------------------------------
 
 # Strip characters that could trigger prompt expansion (command/parameter
-# substitution, backslash escapes) if untrusted text (e.g. a malicious git
-# branch name or directory name) ends up embedded in PS1.
+# substitution, backslash escapes) or inject terminal control sequences if
+# untrusted text (e.g. a malicious git branch or directory name) ends up in PS1.
 _prompt_sanitize() {
     local s=${1//$'\\'/}
     s=${s//\$/}
-    printf '%s' "${s//\`/}"
+    s=${s//\`/}
+    printf '%s' "${s//[[:cntrl:]]/}"
 }
 
 # Return the number of terminal cells occupied by a string. Readline wraps
@@ -22,13 +23,30 @@ _prompt_display_width() {
     printf '%s' "$1" | wc -L
 }
 
+# Return the display column width of a line starting after `offset` columns
+# so tabs and multibyte characters are measured at their actual column offset.
+_prompt_display_width_at() {
+    local offset=$1 line=$2
+    printf '%*s%s' "$offset" '' "$line" | wc -L
+}
+
 # Shorten the working directory: /home/mahdi/Documents/Projects/x -> ~/D/P/x
 _prompt_pwd() {
-    local path="${PWD/#$HOME/\~}" prefix=''
+    local path=$PWD prefix=''
+    if [[ $HOME != / ]]; then
+        if [[ $path == "$HOME" ]]; then
+            path='~'
+        elif [[ $path == "$HOME/"* ]]; then
+            path="~${path#"$HOME"}"
+        fi
+    fi
     [[ $path == /* ]] && prefix='/'
     path=${path#/}
-    local IFS='/'
-    local parts=($path)
+    local -a parts=()
+    if [[ -n $path ]]; then
+        local IFS='/'
+        read -ra parts <<< "$path"
+    fi
     local n=${#parts[@]} out='' i p
     for (( i = 0; i < n; i++ )); do
         p=${parts[i]}
@@ -97,6 +115,20 @@ _prompt_git() {
 _prompt_render() {
     local exit=$?
     local cols=${COLUMNS:-80}
+    (( cols > 0 )) || cols=80
+
+    # Clear any unconsumed transient state (e.g. Ctrl+C at PS2, syntax error,
+    # or comment where PS0 did not run).
+    _prompt_last_command=
+    _prompt_last_exit=$exit
+
+    # Ensure the prompt always starts at column 0 even when the previous command
+    # (or an echoed ^C on SIGINT) left partial output without a trailing newline.
+    # Starting at column > 0 causes Readline prompt redraws to leave trailing
+    # characters (e.g. a second "$ ") on the prompt line.
+    if [[ $- == *i* && ${TERM:-dumb} != dumb ]] && (( cols > 1 )); then
+        printf '%*s\r\e[K' "$cols" '' >&2
+    fi
 
     # Foreground colors (Standard ANSI color codes to support terminal themes)
     local FG_USER_ROOT='31'
@@ -117,7 +149,8 @@ _prompt_render() {
     fi
 
     # Segment 2: Directory
-    local prompt_pwd=$(_prompt_pwd)
+    local prompt_pwd
+    prompt_pwd=$(_prompt_pwd)
     prompt_text+="\[\e[${FG_DIR}m\]${prompt_pwd}\[\e[0m\]"
     prompt_visible+="$prompt_pwd"
 
@@ -140,17 +173,20 @@ _prompt_render() {
     (( exit != 0 )) && prompt_color="\[\e[31m\]"
     local prompt_char="${prompt_color}${symbol}\[\e[0m\]"
 
+    local prompt_vis_width
+    prompt_vis_width=$(_prompt_display_width "$prompt_visible")
+
     # Separator: space (one line) or newline (narrow terminal).
     local sep=' '
-    _prompt_last_height=1
+    _prompt_line1_width=0
     if (( cols < 50 )); then
         sep='\n'
-        _prompt_last_height=2
+        _prompt_line1_width=$prompt_vis_width
         # The command starts after the transient prompt's "$ " line.
         _prompt_last_line_width=2
     else
         # The command starts after: prompt text + separator + "$ " (or "# ").
-        _prompt_last_line_width=$(( $(_prompt_display_width "$prompt_visible") + 3 ))
+        _prompt_last_line_width=$(( prompt_vis_width + 3 ))
     fi
 
     PS1="${prompt_text}${sep}${prompt_char} "
@@ -165,78 +201,73 @@ _transient_pre() {
     fi
 }
 
-_prompt_debug_trap() {
-    local exit=$?
+_prompt_transient() {
+    [[ -n $_prompt_last_command ]] || return 0
 
-    # A continued command invokes the bind -x callback once per submitted
-    # line. Do not mistake that callback for the command about to execute.
-    [[ $BASH_COMMAND == _transient_pre ]] && return
+    local symbol='$'
+    (( EUID == 0 )) && symbol='#'
+    local prompt_color='\e[32m'
+    (( ${_prompt_last_exit:-0} != 0 )) && prompt_color='\e[31m'
 
-    if [[ -n $_prompt_last_command ]]; then
-        local symbol='$'
-        (( EUID == 0 )) && symbol='#'
-        local prompt_color="\e[32m"
-        (( exit != 0 )) && prompt_color="\e[31m"
+    # After Readline accepts the input, the cursor is one row below its
+    # last line. Count display rows, not just newlines: a long command or
+    # wrapped first prompt line can occupy multiple terminal rows.
+    local cols=${COLUMNS:-80}
+    (( cols > 0 )) || cols=80
 
-        # After Readline accepts the input, the cursor is one row below its
-        # last line. Count display rows, not just newlines: a long command can
-        # occupy multiple terminal rows without containing a newline.
-        local cols=${COLUMNS:-80}
-        (( cols > 0 )) || cols=80
-        local command_rows=0 line line_width line_rows line_cells had_newline
-        local first_line=1 remaining=$_prompt_last_command
-        while :; do
-            had_newline=0
-            if [[ $remaining == *$'\n'* ]]; then
-                line=${remaining%%$'\n'*}
-                remaining=${remaining#*$'\n'}
-                had_newline=1
-            else
-                line=$remaining
-            fi
+    local prompt_extra_rows=0
+    if (( ${_prompt_line1_width:-0} > 0 )); then
+        prompt_extra_rows=$(( (_prompt_line1_width + cols - 1) / cols ))
+        (( prompt_extra_rows > 0 )) || prompt_extra_rows=1
+    fi
 
-            line_cells=$(_prompt_display_width "$line")
-            if (( first_line )); then
-                line_width=$(( _prompt_last_line_width + line_cells ))
-                first_line=0
-            else
-                # Bash's default PS2 is "> ".
-                line_width=$(( 2 + line_cells ))
-            fi
-            line_rows=$(( (line_width + cols - 1) / cols ))
-            (( line_rows > 0 )) || line_rows=1
-            (( command_rows += line_rows ))
-
-            (( had_newline )) || break
-        done
-
-        local prompt_height=${_prompt_last_height:-1}
-        local cursor_up=$(( prompt_height + command_rows - 1 ))
-        printf "\e[%dA\r" "$cursor_up" >&2
-
-        if (( prompt_height == 2 )); then
-            # Keep the transient prompt on the original command row.
-            printf "\e[2K\e[1B\r" >&2
+    local command_rows=0 line line_width line_rows had_newline
+    local first_line=1 remaining=$_prompt_last_command
+    while :; do
+        had_newline=0
+        if [[ $remaining == *$'\n'* ]]; then
+            line=${remaining%%$'\n'*}
+            remaining=${remaining#*$'\n'}
+            had_newline=1
+        else
+            line=$remaining
         fi
 
-        # Clear all of the old command rows before redrawing the saved input.
-        printf "\e[J%b%s\e[0m %s\n" "${prompt_color}" "${symbol}" "${_prompt_last_command}" >&2
+        if (( first_line )); then
+            line_width=$(_prompt_display_width_at "${_prompt_last_line_width:-2}" "$line")
+            first_line=0
+        else
+            # Bash's default PS2 is "> ".
+            line_width=$(_prompt_display_width_at 2 "$line")
+        fi
+        line_rows=$(( (line_width + cols - 1) / cols ))
+        (( line_rows > 0 )) || line_rows=1
+        (( command_rows += line_rows ))
 
-        _prompt_last_command=
-    fi
+        (( had_newline )) || break
+    done
+
+    local cursor_up=$(( prompt_extra_rows + command_rows ))
+    printf '\e[%dA\r\e[J%b%s\e[0m %s\n' \
+        "$cursor_up" "$prompt_color" "$symbol" "$_prompt_last_command" >&2
 }
 
 shopt -s checkwinsize
 # promptvars stays enabled (bash default) so shell integrations like
-# ghostty's can append a live ${ ...; } hook to PS0. The git branch and
+# ghostty's and kitty's can append live hooks to PS0. The git branch and
 # cwd segments are sanitized via _prompt_sanitize before hitting PS1, so
 # this doesn't reopen the untrusted-branch-name injection vector.
 PROMPT_COMMAND='_prompt_render'
 
-if [[ $- == *i* ]]; then
+if [[ $- == *i* && ${TERM:-dumb} != dumb ]]; then
+    if [[ $(trap -p DEBUG) == *'_prompt_debug_trap'* ]]; then
+        trap - DEBUG
+    fi
     bind -x '"\e\C-e": _transient_pre'
     bind '"\e\C-j": accept-line'
     bind '"\C-m": "\e\C-e\e\C-j"'
     bind '"\C-j": "\e\C-e\e\C-j"'
-    trap '_prompt_debug_trap' DEBUG
+    if [[ ${PS0:-} != *'_prompt_transient'* ]]; then
+        PS0="${PS0:-}"'$(_prompt_transient)'
+    fi
 fi
