@@ -87,7 +87,7 @@
     },
     "antigravity-acp": {
       "default_config_options": {
-        "thinking_level": "high",
+        "thinking_level": "medium",
         "mode": "yolo",
         "model": "gemini-4-hydrogen",
       },
@@ -117,7 +117,7 @@
     // chat window
     "default_model": {
       "provider": "openrouter",
-      "model": "z-ai/glm-5.3-flash",
+      "model": "google/gemini-4-hydrogen",
     },
     "default_profile": "write",
 
@@ -127,7 +127,7 @@
     // inline assistant
     "inline_assistant_model": {
       "provider": "openrouter",
-      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "model": "google/gemini-4-carbon",
       "enable_thinking": false,
     },
     "inline_alternatives": [],
@@ -174,25 +174,28 @@
       "api_url": "https://openrouter.ai/api/v1",
       "available_models": [
         {
-          "name": "anthropic/claude-opus-5.5",
-          "display_name": "Opus 5.5",
+          "name": "google/gemini-4-carbon",
+          "display_name": "Gemini 4 Carbon",
           "max_tokens": 1000000,
           "supports_tools": true,
-          "supports_images": false,
+          "supports_images": true,
+          "reasoning_effort": "medium",
         },
         {
-          "name": "anthropic/claude-sonnet-5.5",
-          "display_name": "Sonnet 5.5",
+          "name": "google/gemini-4-neon",
+          "display_name": "Gemini 4 Neon",
           "max_tokens": 1000000,
           "supports_tools": true,
-          "supports_images": false,
+          "supports_images": true,
+          "reasoning_effort": "medium",
         },
         {
-          "name": "openai/gpt-6.1-terra",
-          "display_name": "Luna 6.1",
-          "max_tokens": 1300000,
+          "name": "google/gemini-4-hydrogen",
+          "display_name": "Gemini 4 Hydrogen",
+          "max_tokens": 1000000,
           "supports_tools": true,
-          "supports_images": false,
+          "supports_images": true,
+          "reasoning_effort": "medium",
         },
         {
           "name": "tencent/hy4-flash",
