@@ -89,6 +89,12 @@ gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/or
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom4/ binding '<Super><Alt>x'
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom4/ enable-in-lockscreen false
 
+# GNOME shell
+gsettings set org.gnome.shell.keybindings show-screenshot-ui "['<Super>S']"
+gsettings set org.gnome.shell.keybindings screenshot-window "['<Alt><Super>S']"
+gsettings set org.gnome.shell.keybindings screenshot "['<Shift><Super>S']"
+gsettings set org.gnome.shell.keybindings toggle-quick-settings "['<Super>bracketright']"
+
 # Window Management
 gsettings set org.gnome.desktop.wm.preferences resize-with-right-button 'true'
 gsettings set org.gnome.shell.app-switcher current-workspace-only 'true'
