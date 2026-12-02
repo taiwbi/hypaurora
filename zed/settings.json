@@ -14,7 +14,6 @@
   "auto_update_extensions": {},
 
   // UI and Buffer =============================================
-  // متن فارسی برای تست نحوه نمایش یک متن فارسی و فونت آن در ادیتور
   "buffer_font_family": "Geist Mono",
   "buffer_font_weight": 500,
   "buffer_font_fallbacks": ["AzarMehrMonospaced"],
