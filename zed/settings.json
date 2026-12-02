@@ -166,8 +166,9 @@
       },
     },
   },
+  "agent_ui_font_family": "Geist Pixel",
   "agent_buffer_font_family": "Geist Mono",
-  "agent_ui_font_size": 16.0,
+  "agent_ui_font_size": 17.0,
   "agent_buffer_font_size": 16.0,
   "language_models": {
     "open_router": {
