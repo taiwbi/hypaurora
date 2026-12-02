@@ -93,7 +93,8 @@ gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/or
 gsettings set org.gnome.shell.keybindings show-screenshot-ui "['<Super>S']"
 gsettings set org.gnome.shell.keybindings screenshot-window "['<Alt><Super>S']"
 gsettings set org.gnome.shell.keybindings screenshot "['<Shift><Super>S']"
-gsettings set org.gnome.shell.keybindings toggle-quick-settings "['<Super>bracketright']"
+gsettings set org.gnome.shell.keybindings toggle-quick-settings "['<Super>bracketright']" # Replaced for screenshot keybindings to work
+gsettings set org.gnome.settings-daemon.plugins.media-keys screenreader '[]' # Replaced for screenshot keybindings to work
 
 # Window Management
 gsettings set org.gnome.desktop.wm.preferences resize-with-right-button 'true'
