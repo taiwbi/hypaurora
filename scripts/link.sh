@@ -57,6 +57,7 @@ link_path() {
 }
 
 # Application configuration.
+link_path "$repo_root/boxxy-terminal/settings.json" "$HOME/.config/boxxy-terminal/settings.json"
 link_path "$repo_root/ghostty" "$HOME/.config/ghostty"
 link_path "$repo_root/kitty" "$HOME/.config/kitty"
 link_path "$repo_root/fastfetch" "$HOME/.config/fastfetch"
@@ -80,6 +81,9 @@ done
 if [[ -e "$repo_root/bash/bashrc" ]]; then
     link_path "$repo_root/bash/bashrc" "$HOME/.bashrc"
 fi
+
+# User systemd environment generators.
+link_path "$repo_root/systemd/user-environment-generators/60-hypaurora-keys.sh" "$HOME/.config/systemd/user-environment-generators/60-hypaurora-keys.sh"
 
 if command -v systemctl >/dev/null 2>&1; then
     systemctl --user daemon-reload || warn "Could not reload the user systemd manager in this session."

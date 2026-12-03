@@ -3,3 +3,13 @@ export LD_LIBRARY_PATH="/usr/local/lib64:${LD_LIBRARY_PATH:-}"
 
 export EDITOR=nvim
 export VISUAL=nvim
+
+if [[ -r "$HOME/.keys/OPENROUTER" ]]; then
+    IFS= read -r OPENROUTER_API_KEY < "$HOME/.keys/OPENROUTER" || true
+    OPENROUTER_API_KEY="${OPENROUTER_API_KEY%$'\r'}"
+    if [[ -n "$OPENROUTER_API_KEY" ]]; then
+        export OPENROUTER_API_KEY
+    else
+        unset OPENROUTER_API_KEY
+    fi
+fi
