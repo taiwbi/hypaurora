@@ -64,7 +64,7 @@ alias sail 'sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
 alias myip 'curl --silent "https://api.ipinfo.io/lite/me?token=$(cat $HOME/.keys/IPINFO)"'
 
 # Conditional Aliases (Example: icat)
-if test "$TERM" = xterm-ghostty -o "$TERM" = xterm-kitty
+if test "$TERM" = xterm-ghostty -o "$TERM" = xterm-kitty -o "$TERM_PROGRAM" = Boxxy
     if command -v kitten >/dev/null
         alias icat 'kitten icat'
     end

@@ -76,6 +76,11 @@
     "show_worktree_name": false,
   },
 
+  // Files
+  "file_types": {
+    "Shell Script": ["**/bashrc.d/*", "**/hypaurora/bash/*"],
+  },
+
   // Agent =====================================================
   "agent_servers": {
     "opencode": {
