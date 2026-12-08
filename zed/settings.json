@@ -215,6 +215,9 @@
   // edit predictions
   "show_edit_predictions": true,
   "edit_predictions": {
+    "copilot": {
+      "prediction_debounce": 50
+    },
     "open_ai_compatible_api": {
       "max_output_tokens": 128,
       "model": "qwen/qwen3-coder-30b-a3b-instruct",
@@ -222,7 +225,7 @@
       "prompt_format": "qwen",
     },
     "mode": "eager",
-    "provider": "open_ai_compatible_api",
+    "provider": "copilot",
   },
 
   // Terminal ==================================================
