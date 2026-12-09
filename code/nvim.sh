@@ -48,7 +48,7 @@ export PATH="$HOME/.local/bin:$HOME/.local/npm/bin:$HOME/.cargo/bin:$HOME/.confi
 
 if [[ "$1" == "kitty" ]]; then
     shift
-    $HOME/.local/binary/kitty/bin/kitty -o linux_use_gtk_window=no -o background_opacity=1 --class="neovide" -e bash -c "nvim $@"
+    $HOME/.local/binary/kitty/bin/kitty -o linux_use_gtk_window=no -o background_opacity=1 -o window_padding_width="0 0" -o modify_font='cell_height 9px' --class="neovide" -e bash -c "nvim $@"
 elif [[ "$1" == "ghostty" ]]; then
     shift
     ghostty --gtk-titlebar=false --class="org.nvim.neovide" \
