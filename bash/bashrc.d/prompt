@@ -112,6 +112,31 @@ _prompt_git() {
 
 # ---- prompt ---------------------------------------------------------------
 
+# Ensure the prompt starts at column 0 even when the previous command (or an
+# echoed ^C on SIGINT) left partial output without a trailing newline. Querying
+# the cursor column with DSR (\e[6n) lets us emit a real newline instead of
+# padding with spaces to trigger auto-wrap, which would leave the terminal's
+# soft-wrap flag set on the previous output line and cause double/triple clicks
+# on that line to select into the next prompt.
+_prompt_ensure_fresh_line() {
+    [[ $- == *i* && ${TERM:-dumb} != dumb && -t 0 && -t 2 ]] || return 0
+
+    # Skip the DSR query if unread input is already queued on stdin so we
+    # never consume user typeahead.
+    if read -t 0 <&0 2>/dev/null; then
+        return 0
+    fi
+
+    local pos=''
+    # `read -rs -p` disables echo before writing the query to stderr, avoiding
+    # echoed ^[[row;colR artifacts.
+    if IFS= read -rs -t 0.5 -d R -p $'\e[6n' pos <&0; then
+        if [[ $pos =~ \[([0-9]+)\;([0-9]+)$ ]] && (( 10#${BASH_REMATCH[2]} > 1 )); then
+            printf '\n' >&2
+        fi
+    fi
+}
+
 _prompt_render() {
     local exit=$?
     local cols=${COLUMNS:-80}
@@ -122,13 +147,7 @@ _prompt_render() {
     _prompt_last_command=
     _prompt_last_exit=$exit
 
-    # Ensure the prompt always starts at column 0 even when the previous command
-    # (or an echoed ^C on SIGINT) left partial output without a trailing newline.
-    # Starting at column > 0 causes Readline prompt redraws to leave trailing
-    # characters (e.g. a second "$ ") on the prompt line.
-    if [[ $- == *i* && ${TERM:-dumb} != dumb ]] && (( cols > 1 )); then
-        printf '%*s\r\e[K' "$cols" '' >&2
-    fi
+    _prompt_ensure_fresh_line
 
     # Foreground colors (Standard ANSI color codes to support terminal themes)
     local FG_USER_ROOT='31'
