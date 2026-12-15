@@ -11,6 +11,7 @@ function _prompt_git
         set branch (git rev-parse --short HEAD 2>/dev/null)
     end
     test -z "$branch"; and return 2
+    set branch (string replace -ra '[[:cntrl:]]' '' -- "$branch")
 
     set -l ahead 0
     set -l behind 0

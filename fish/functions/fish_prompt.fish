@@ -1,24 +1,37 @@
 # Native fish prompt
+#
+# Layout:
+#   [user] dir branch $ COMMAND
+# When the terminal is narrower than 50 columns it splits into two lines.
 function fish_prompt
-    set -g _prompt_last_status $status
-    set -e _pager_exec  # clear stale flag from pager accept-without-execute
-    printf '\e[?1004l'      # disable terminal focus reporting
-
+    set -l last_status $status
     set -l reset (set_color normal)
 
-    # Transient prompt handling
-    if set -q _transient
-        set -e _transient
-        set -l symbol '$'
-        if test (id -u) -eq 0
-            set symbol '#'
+    # Prompt symbol: $ colored green on success, red on failure
+    set -l symbol '$'
+    if test (id -u) -eq 0
+        set symbol '#'
+    end
+    set -l prompt_color (set_color green)
+    if test $last_status -ne 0
+        set prompt_color (set_color red)
+    end
+    set -l prompt_char "$prompt_color$symbol$reset"
+
+    # Tell kitty not to erase the prompt on window resize since we disable
+    # fish's SIGWINCH repaint (fish_handle_reflow=0) and let kitty reflow cleanly.
+    if set -q KITTY_WINDOW_ID; and not contains -- --final-rendering $argv
+        printf '\e]133;A;click_events=1;redraw=0\a'
+    end
+
+    # Native transient prompt (fish 4.1+ via fish_transient_prompt=1).
+    # Keep the full prompt when Enter is pressed on an empty command line.
+    if contains -- --final-rendering $argv
+        set -l cmdline (string trim -- (string join \n -- (commandline)))
+        if test -n "$cmdline"
+            printf '%s ' "$prompt_char"
+            return
         end
-        set -l prompt_color (set_color green)
-        if test $_prompt_last_status -ne 0
-            set prompt_color (set_color red)
-        end
-        echo -n $prompt_color$symbol$reset" "
-        return
     end
 
     # Colors (using standard color names to support terminal themes)
@@ -32,9 +45,9 @@ function fish_prompt
 
     # Segment 1: User (only if root or SSH)
     if test (id -u) -eq 0
-        set prompt_text (set_color $color_user_root)(whoami)$reset" "
+        set prompt_text (set_color $color_user_root)(whoami)$reset' '
     else if set -q SSH_CONNECTION; or set -q SSH_TTY; or set -q SSH_CLIENT
-        set prompt_text (set_color $color_user_ssh)(whoami)"@"(prompt_hostname)$reset" "
+        set prompt_text (set_color $color_user_ssh)(whoami)'@'(prompt_hostname)$reset' '
     end
 
     # Segment 2: Directory
@@ -44,96 +57,44 @@ function fish_prompt
     set -l git_info (_prompt_git)
     set -l git_status $status
     if test $git_status -eq 0
-        set prompt_text "$prompt_text" (set_color $color_git_clean)$git_info$reset
+        set prompt_text "$prompt_text "(set_color $color_git_clean)$git_info$reset
     else if test $git_status -eq 1
-        set prompt_text "$prompt_text" (set_color $color_git_dirty)$git_info$reset
+        set prompt_text "$prompt_text "(set_color $color_git_dirty)$git_info$reset
     end
 
-    # Prompt symbol: $ colored green on success, red on failure
-    set -l symbol '$'
-    if test (id -u) -eq 0
-        set symbol '#'
-    end
-    set -l prompt_color (set_color green)
-    if test $_prompt_last_status -ne 0
-        set prompt_color (set_color red)
-    end
-    set -l prompt_char "$prompt_color$symbol$reset"
-
-    # Save prompt visible width for ANSI transient redraw in fish_preexec
-    set -l stripped_text (string replace -ra '\e\[[^m]*m' '' -- "$prompt_text")
-    set -l stripped_len (string length -- "$stripped_text")
-    if test "$COLUMNS" -lt 50
-        set -g _prompt_extra_lines 1
-        set -g _prompt_last_line_width 2  # "$ "
-    else
-        set -g _prompt_extra_lines 0
-        set -g _prompt_last_line_width (math "$stripped_len + 3")  # "text $ "
-    end
+    set -l cols $COLUMNS
+    test -n "$cols"; or set cols 80
 
     # Print prompt
-    if test "$COLUMNS" -lt 50
+    if test $cols -lt 50
         printf '%s\n%s ' "$prompt_text" "$prompt_char"
     else
         printf '%s %s ' "$prompt_text" "$prompt_char"
     end
-
-    set -g _prompt_ran 1
 end
 
-# Transient prompt logic
-function transient_execute
-    # Never show transient prompt on an empty command line
-    set -l cmdline_text (string join \n -- (commandline))
-    if test -z "(string trim -- $cmdline_text)"
-        commandline -f execute
-        return
-    end
+# Ensure the prompt starts on a real new line when the previous command left
+# partial output without a trailing newline. Running this on fish_postexec
+# fires before fish's built-in ⏎ + space-padding auto-wrap, so the previous
+# output line is terminated by a hard newline instead of trailing spaces with a
+# soft-wrap flag (which would otherwise merge with the next prompt on resize or
+# double/triple click).
+function _prompt_ensure_fresh_line --on-event fish_postexec
+    status is-interactive; or return 0
+    test "$TERM" != dumb; or return 0
+    test -t 0; and test -t 2; or return 0
 
-    # In paging mode we can't tell if Enter will execute or just accept a
-    # completion.  Skip the repaint-based transient here and let fish_preexec
-    # handle it retroactively with ANSI codes if the command really executes.
-    if commandline --paging-mode
-        set -g _pager_exec 1
-        commandline -f execute
-        return
-    end
-
-    set -e _pager_exec
-    set -g _transient 1
-    commandline -f repaint
-    commandline -f execute
+    command bash -c '
+        read -t 0 <&0 2>/dev/null && exit 0
+        pos=""
+        if IFS= read -rs -t 0.5 -d R -p $'\''\e[6n'\'' pos <&0; then
+            if [[ $pos =~ \[([0-9]+)\;([0-9]+)$ ]] && (( 10#${BASH_REMATCH[2]} > 1 )); then
+                printf '\''\n'\'' >&2
+            fi
+        fi
+    '
 end
 
-function _transient_preexec --on-event fish_preexec
-    # Normal transient (non-pager path) — flag was already consumed by
-    # the repaint in transient_execute, just clean up.
-    set -e _transient
-
-    # Pager path: the command was executed from pager mode.  The full prompt
-    # is still on screen.  Overwrite it with the transient prompt using ANSI
-    # escape sequences.
-    if not set -q _pager_exec
-        return
-    end
-    set -e _pager_exec
-
-    set -l symbol '$'
-    test (id -u) -eq 0; and set symbol '#'
-    set -l pc (set_color green)
-    test $_prompt_last_status -ne 0; and set pc (set_color red)
-    set -l reset (set_color normal)
-
-    # Calculate how many terminal rows the old prompt + command occupied
-    set -l cmd_vis_len (string length -- $argv[1])
-    set -l last_line_chars (math "$_prompt_last_line_width + $cmd_vis_len")
-    set -l last_line_rows (math "ceil($last_line_chars / $COLUMNS)")
-    set -l total_up (math "$_prompt_extra_lines + $last_line_rows")
-
-    # Move cursor up, go to column 1, clear to end of screen, print transient
-    printf '\e[%dA\r\e[J%s%s%s %s\n' $total_up $pc $symbol $reset $argv[1]
-end
-
-# Setup key bindings for transient prompt when the file is loaded
-bind \r transient_execute 2>/dev/null
-bind \n transient_execute 2>/dev/null
+# Enable fish's native transient prompt so fish itself manages repaints,
+# pager mode, wrapped lines, and window resizes without manual ANSI cursor math.
+set -g fish_transient_prompt 1

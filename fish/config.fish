@@ -19,6 +19,15 @@ end
 
 # --- Configuration Options ---
 set -g fish_features '!'bracketed-paste
+set -g fish_transient_prompt 1
+# Let modern terminals (kitty, VTE, etc.) reflow lines themselves on resize;
+# fish's SIGWINCH repaint races with terminal reflow and kitty's OSC 133
+# prompt clearing, which can leave blank lines or erase previous output.
+set -g fish_handle_reflow 0
+
+if status is-interactive
+    printf '\e[?1004l' # disable terminal focus reporting
+end
 
 bind alt-backspace backward-kill-word
 

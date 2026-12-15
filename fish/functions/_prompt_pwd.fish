@@ -1,11 +1,13 @@
 # Shorten the working directory: /home/mahdi/Documents/Projects/x -> ~/D/P/x
 function _prompt_pwd
     set -l path $PWD
-    if test "$path" = "$HOME"
-        echo '~'
-        return
-    else if string match -q -- "$HOME/*" "$path"
-        set path '~/'(string sub -s (math (string length -- "$HOME") + 2) -- "$path")
+    if test "$HOME" != /
+        if test "$path" = "$HOME"
+            printf '~'
+            return
+        else if string match -q -- "$HOME/*" "$path"
+            set path '~/'(string sub -s (math (string length -- "$HOME") + 2) -- "$path")
+        end
     end
 
     set -l parts (string split / -- $path)
@@ -23,5 +25,8 @@ function _prompt_pwd
             set -a out (string sub -l 1 -- "$p")
         end
     end
-    string join / -- $out
+    set -l joined (string join / -- $out)
+    # Strip control characters so untrusted directory names cannot inject
+    # terminal escapes or corrupt prompt width calculations.
+    printf '%s' (string replace -ra '[[:cntrl:]]' '' -- "$joined")
 end
