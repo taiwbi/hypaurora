@@ -16,7 +16,7 @@
   // UI and Buffer =============================================
   "buffer_font_family": "JetBrains Mono",
   "buffer_font_weight": 500,
-  "buffer_font_fallbacks": ["AzarMehrMonospaced"],
+  "buffer_font_fallbacks": ["Vazir Code"],
   "buffer_font_size": 16,
   "text_rendering_mode": "grayscale",
   "buffer_line_height": {
