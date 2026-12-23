@@ -27,8 +27,8 @@
 
   "theme": {
     "mode": "system",
-    "dark": "0x96f Theme Darker",
-    "light": "JetBrains Islands Light",
+    "dark": "Rust & Brown",
+    "light": "Catbox",
   },
   "experimental.theme_overrides": {
     "syntax": {
@@ -87,10 +87,16 @@
       "type": "registry",
     },
     "antigravity-acp": {
+      "favorite_config_option_values": {
+        "model": [
+          "gemini-helium",
+          "gemini-4-neon"
+        ]
+      },
       "default_config_options": {
         "thinking_level": "medium",
-        "mode": "yolo",
-        "model": "gemini-4-hydrogen",
+        "mode": "auto",
+        "model": "gemini-helium",
       },
       "type": "registry",
     },
@@ -123,8 +129,8 @@
 
     // commit message
     "commit_message_model": {
-      "provider": "copilot_chat",
-      "model": "gpt-4.1",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
     },
     "commit_message_instructions": "Generate a short and concise conventional commit message based on the git diff and user description below.\n\n```\n<type>(scope): #issue_number <description>\n[body]\n[optional footer(s)]\n```\n\n# Commit Types\n\n- **feat:** Introduces a new feature to the codebase.`.\n- **fix:** Patches a bug in the codebase.`.\n- **build:** Changes that affect the build system or external dependencies.`.\n- **chore:** Regular maintenance tasks that don't modify src or test files.`.\n- **ci:** Changes to CI configuration files and scripts.`.\n- **docs:** Changes to documentation only.`.\n- **style:** Changes that don't affect code meaning (white-space, formatting, etc.).`.\n- **refactor:** Code changes that neither fix a bug nor add a feature, just improving the code structure.`.\n- **perf:** Changes that improve performance.`.\n- **test:** Adding or correcting tests.`.\n\n# Scopes\n\nAdds context about where the change happened, like auth, api, ui/ux, db, the name of the app configuration changed, etc...\n\n## issue_number\n\nNumber of the issue on github. Should only by included when it's provided.\n\n# Description format\n\nThe **description** is a short, concise summary of the change that follows the `<type>(scope):` prefix. It should be written in the **imperative mood**, meaning it should read like an instruction or command, as if saying what the commit will do when applied. Keep the description to a maximum of 70 character line.\n\n## Optional body format\n\nThe **body** provides additional context and details about the change in a small paragraph, each line wrapped at 70 characters at max. It should elaborate on **what changed** and **why** in non-technical way, when the commit type and description alone are not sufficient to explain the full impact. It should NOT just duplicate the point of description.\n\nGuidelines for writing the body:\n\n- Use the **imperative**, **present tense**: \"change\" not \"changed\" or \"changes\".\n- Leave one blank line between the description and the body.\n- Wrap lines at approximately 70 characters for readability.\n- Include motivation for the change and contrast it with previous behavior if necessary.\n- Use dash points for bullet lists when writing the body.\n\n## Optional footer format\n\nIf your commit introduces a breaking change (i.e., changes that are not backward compatible), use the following format in the footer:\n\n```\nBREAKING CHANGE: <description>\n```\n\n## Important Guidelines\n\n- DO NOT wrap commit message into grave charactes (`)",
 
@@ -264,8 +270,6 @@
     "emmet": true,
     // themes
     "ton": true,
-    "0x96f": true,
-    "jetbrains-themes": true,
   },
 
   // LSP and Language Server ===================================
