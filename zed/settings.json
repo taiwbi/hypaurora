@@ -123,7 +123,7 @@
     // inline assistant
     "inline_assistant_model": {
       "provider": "openrouter",
-      "model": "google/gemini-4-carbon",
+      "model": "google/gemini-4-neon",
       "enable_thinking": false,
     },
     "inline_alternatives": [],
