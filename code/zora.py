@@ -156,19 +156,26 @@ Number of the issue on github. Should only by included when it's provided.
 
 # Description format
 
-The **description** is a short, concise summary of the change that follows the `<type>(scope):` prefix. It should be written in the **imperative mood**, meaning it should read like an instruction or command, as if saying what the commit will do when applied. Keep the description to a maximum of 70 character line.
+The **description** is a short, concise summary of the change that follows the `<type>(scope):` prefix.
+It should be written in the **imperative mood**, meaning it should read like an instruction or command,
+as if saying what the commit will do when applied. Keep the description to a maximum of 70 character line.
 
-## Optional body format
+## Optional body format (Optional)
 
-The **body** provides additional context and details about the change in a small paragraph, each line wrapped at 70 characters at max. It should elaborate on **what changed** and **why** in non-technical way, when the commit type and description alone are not sufficient to explain the full impact. It should NOT just duplicate the point of description.
+The **body** provides additional context and details about the change in a small paragraph,
+each line wrapped at 70 characters at max. It should elaborate on **what changed** and **why**
+in non-technical way, when the commit type and description alone are not sufficient to explain
+the full impact. It should NOT just duplicate the point of description.
 
 Guidelines for writing the body:
 
 - Use the **imperative**, **present tense**: "change" not "changed" or "changes".
 - Leave one blank line between the description and the body.
 - Wrap lines at approximately 70 characters for readability.
-- Include motivation for the change and contrast it with previous behavior if necessary.
 - Use dash points for bullet lists when writing the body.
+- Use maximum of 2-3 lines, nothing more!
+- Only include the body if it adds value to the commit message.
+- Do not write long paragraphs or include unnecessary details.
 
 ## Optional footer format
 
