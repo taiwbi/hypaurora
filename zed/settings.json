@@ -14,7 +14,7 @@
   "auto_update_extensions": {},
 
   // UI and Buffer =============================================
-  "buffer_font_family": "CommitMono",
+  "buffer_font_family": "Maple Mono",
   "buffer_font_weight": 400,
   "buffer_font_fallbacks": ["Vazir Code"],
   "buffer_font_size": 16,
@@ -27,8 +27,8 @@
 
   "theme": {
     "mode": "system",
-    "dark": "Rust & Brown",
-    "light": "Catbox",
+    "dark": "Gruvbox Dark",
+    "light": "Gruvbox Light Soft",
   },
   "experimental.theme_overrides": {
     "syntax": {
@@ -48,7 +48,7 @@
   "selection_highlight": false,
   "cursor_blink": true,
 
-  "ui_font_family": "CommitMono",
+  "ui_font_family": "Maple Mono",
   "ui_font_size": 16.0,
 
   "vertical_scroll_margin": 6.0,
@@ -88,10 +88,7 @@
     },
     "antigravity-acp": {
       "favorite_config_option_values": {
-        "model": [
-          "gemini-helium",
-          "gemini-4-neon"
-        ]
+        "model": ["gemini-helium", "gemini-4-neon"],
       },
       "default_config_options": {
         "thought_level": "medium",
@@ -163,7 +160,7 @@
     },
   },
   "agent_ui_font_family": "Geist Pixel",
-  "agent_buffer_font_family": "CommitMono",
+  "agent_buffer_font_family": "Maple Mono",
   "agent_ui_font_size": 17.0,
   "agent_buffer_font_size": 16.0,
   "language_models": {
@@ -217,7 +214,7 @@
 
   // Terminal ==================================================
   "terminal": {
-    "font_family": "CommitMono",
+    "font_family": "Maple Mono",
     "font_size": 15,
     "font_weight": 400,
     "font_fallbacks": ["Vazir Code Hack", "Symbols Nerd Font"],
